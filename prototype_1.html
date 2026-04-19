@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Group Media Consensus - Auto-list + Pairwise + Timer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<template id="__bundler_thumbnail" data-bg-color="#090b12">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0b1022"/>
+    <rect x="440" y="140" width="320" height="520" rx="52" fill="#1a1714"/>
+    <rect x="456" y="156" width="288" height="488" rx="40" fill="#faf7f2"/>
+    <rect x="488" y="250" width="100" height="140" rx="8" fill="#2c1e3a"/>
+    <rect x="612" y="250" width="100" height="140" rx="8" fill="#0b1e40"/>
+    <text x="600" y="430" font-family="Instrument Serif, serif" font-style="italic" font-size="22" fill="#1a1714" text-anchor="middle">vs</text>
+    <rect x="508" y="480" width="184" height="8" rx="4" fill="#d9d1c4"/>
+    <rect x="508" y="480" width="140" height="8" rx="4" fill="#d57a4c"/>
+    <text x="600" y="520" font-family="JetBrains Mono, monospace" font-size="14" fill="#8a8078" text-anchor="middle">00:42</text>
+  </svg>
+</template>
+<style>
+  :root{
+    --bg:#090b12;
+    --ink:#f2f6ff;
+    --ink-2:#b2c0df;
+    --ink-3:#8093b8;
+    --paper:#0f1320;
+    --paper-2:#151c2e;
+    --line:#2d3854;
+    --line-2:#1e2740;
+    --accent:#3a8bff;
+    --accent-ink:#ffffff;
+    --tint:#1a2544;
+    --mine:#2f7ef7;
+    --lead:#1a2544;
+    --ok:#42c675;
+    --warn:#f2b94d;
+  }
+
+  html,body{background:radial-gradient(circle at top,#1b2540 0%,#090b12 58%) !important;color:var(--ink)}
+  body{background:radial-gradient(circle at top,#1b2540 0%,#090b12 58%) !important}
+  .phone{background:#0a0f1c !important;border:1px solid #22304d}
+  .screen{background:var(--paper) !important}
+  .chat-header{background:#11192c !important;border-bottom-color:var(--line) !important}
+  .body{background:var(--paper) !important}
+  .composer{background:#11192c !important;border-top-color:var(--line) !important}
+  .bubble{background:var(--paper-2);color:var(--ink)}
+  .msg.me .bubble{background:#2f7ef7 !important;color:#fff !important}
+  .btn-primary{background:var(--accent) !important;color:#fff !important}
+  .btn-primary:disabled{background:#1e2740 !important;color:#5e6e93 !important}
+  .comp-plus.open{background:var(--accent) !important;color:#fff !important}
+  .comp-send{background:var(--accent) !important}
+  .step-num{background:var(--paper) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .step.active .step-num{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+  .step.done .step-num{background:#42c675 !important;color:#fff !important;border-color:#42c675 !important}
+  .step.active{background:var(--paper) !important;border-color:var(--line) !important}
+  .step:hover{background:var(--paper-2) !important}
+  .brand-mark{background:var(--accent) !important;color:#fff !important}
+  .paper-note{background:var(--paper) !important;border-color:var(--line) !important;color:var(--ink-2) !important}
+  .paper-note b{color:var(--ink) !important}
+  .tag{color:var(--accent) !important}
+  .notch{background:#000 !important}
+  .pin-wrap{background:var(--paper) !important}
+  .tourney,.final-card,.det-item,.card{background:var(--paper) !important;border-color:var(--line) !important}
+  .card{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .card.voted{background:#18284a !important;border-color:var(--accent) !important;box-shadow:0 8px 20px -8px rgba(58,139,255,.45) !important}
+  .card.voted::after{background:var(--accent) !important}
+  .summary{background:#142038 !important;border-color:#2a3a60 !important}
+  .sum-eye{color:var(--accent) !important}
+  .final-lbl{color:var(--accent) !important}
+  .tourney-head{border-bottom-color:var(--line) !important}
+  .bracket{border-bottom-color:var(--line-2) !important}
+  .bracket .pill{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .bracket .pill.cur{background:var(--accent) !important;color:#fff !important}
+  .bracket .pill.done{background:#18284a !important;color:var(--ink-2) !important}
+  .timer-row{background:#11192c !important;border-top-color:var(--line) !important}
+  .timer-btn{background:var(--paper) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .vs{background:var(--accent) !important;color:#fff !important;border-color:var(--paper) !important}
+  .progress{background:var(--line-2) !important}
+  .progress .fill{background:var(--accent) !important}
+  .ring-bg{stroke:var(--line) !important}
+  .ring-fg{stroke:var(--accent) !important}
+  .ring-t{color:var(--ink) !important}
+  .comp-input{background:var(--paper-2) !important;color:var(--ink-3) !important}
+  .comp-plus{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .plus-menu{background:var(--paper) !important;border-color:var(--line) !important}
+  .plus-icon{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .plus-item.feat .plus-icon{background:var(--accent) !important;color:#fff !important}
+  .plus-item:hover{background:var(--paper-2) !important}
+  .sheet{background:var(--paper) !important}
+  .grabber{background:var(--line) !important}
+  .btn-ghost{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .det-item{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .det-sw{background:var(--line) !important}
+  .det-sw.on{background:var(--accent) !important}
+  .det-badge{background:#18284a !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .det-badge.hot{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+  .sys{background:var(--paper-2) !important;color:var(--ink-3) !important}
+  .sys .a{color:var(--accent) !important}
+  .det{background:#18284a !important;border-bottom-color:var(--accent) !important;color:var(--ink) !important}
+  .av{border-color:#0a0f1c !important}
+  .card-votes{border-top-color:var(--line) !important;color:var(--ink-3) !important}
+  .card-votes .n{color:var(--ink) !important}
+  .day{color:var(--ink-3) !important}
+  .rb-head{color:var(--ink-3) !important}
+  .rb-head b{color:var(--ink) !important}
+  .timer-l{color:var(--ink) !important}
+  .timer-s{color:var(--ink-3) !important}
+  .scan{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .sec-h{color:var(--ink-3) !important}
+  .sec-h b{color:var(--ink) !important}
+  .sheet-eye{color:var(--ink-3) !important}
+  .sheet-title{color:var(--ink) !important}
+  .sheet-close{color:var(--accent) !important}
+  .final-title,.sum-title,.tourney-q{color:var(--ink) !important}
+  .det-t{color:var(--ink) !important}
+  .det-m{color:var(--ink-3) !important}
+  .card-t{color:var(--ink) !important}
+  .card-m{color:var(--ink-3) !important}
+  .final-sub{color:var(--ink-3) !important}
+  .sum-meta{color:var(--ink-2) !important}
+  .obj-btn.primary{background:var(--accent) !important;color:#fff !important}
+  .obj-btn.secondary{background:var(--paper-2) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .name{color:var(--ink-3) !important}
+  .ct .t1{color:var(--ink) !important}
+  .ct .t2{color:var(--ink-3) !important}
+  .pin-badge{color:var(--ink-3) !important}
+  .chat-back{color:var(--ink-2) !important}
+  .scrim{background:rgba(5,8,18,.65) !important}
+  .tweaks{background:#0c1220 !important;border:1px solid #22304d}
+  .tw-opt.on{background:var(--accent) !important}
+  .switch.on{background:var(--accent) !important}
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  .stage{width:100%;max-width:1400px;display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+  @media (max-width:1100px){.stage{grid-template-columns:1fr}}
+
+  .side{position:sticky;top:32px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:22px;font-style:italic}
+  .brand-name{font-size:20px;font-family:'Instrument Serif',serif}
+  .brand-name em{font-style:italic}
+  .side-label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);margin:0 0 10px 2px;font-weight:500}
+  .step{display:flex;gap:12px;padding:12px;border-radius:12px;cursor:pointer;transition:all .15s;border:1px solid transparent}
+  .step:hover{background:var(--paper-2)}
+  .step.active{background:var(--paper);border-color:var(--line)}
+  .step.done .step-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .step-num{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;flex:none;background:var(--paper);color:var(--ink-2)}
+  .step.active .step-num{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .step-title{font-weight:600;font-size:13.5px;line-height:1.3}
+  .step-sub{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .paper-note{margin-top:20px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.55;color:var(--ink-2)}
+  .paper-note b{color:var(--ink)}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+
+  /* Phone */
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{width:390px;height:820px;background:#111;border-radius:52px;padding:10px;box-shadow:0 40px 80px -20px rgba(40,30,20,.35)}
+  .screen{width:100%;height:100%;background:var(--paper);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:120px;height:32px;background:#000;border-radius:20px;z-index:100}
+
+  .chat-header{padding:52px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line-2);background:var(--paper)}
+  .chat-back{width:28px;height:28px;display:grid;place-items:center;color:var(--ink-2)}
+  .avs{display:flex;margin-right:4px}
+  .av{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);margin-left:-8px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff}
+  .av:first-child{margin-left:0}
+  .av.c1{background:oklch(0.58 0.14 30)}
+  .av.c2{background:oklch(0.58 0.12 180)}
+  .av.c3{background:oklch(0.58 0.13 280)}
+  .av.c4{background:oklch(0.58 0.14 110)}
+  .ct{flex:1}
+  .ct .t1{font-size:14px;font-weight:600}
+  .ct .t2{font-size:11px;color:var(--ink-3)}
+
+  .body{flex:1;overflow-y:auto;background:var(--paper)}
+  .body::-webkit-scrollbar{width:0}
+  .day{text-align:center;font-size:11px;color:var(--ink-3);padding:14px 0 8px;font-family:'JetBrains Mono',monospace;letter-spacing:.06em}
+
+  .bubbles{padding:6px 12px 12px;display:flex;flex-direction:column;gap:2px}
+  .msg{display:flex;gap:6px;align-items:flex-end;max-width:82%}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg-av{width:22px;height:22px;border-radius:50%;flex:none;margin-bottom:4px}
+  .msg-av.c1{background:oklch(0.58 0.14 30)}
+  .msg-av.c2{background:oklch(0.58 0.12 180)}
+  .msg-av.c3{background:oklch(0.58 0.13 280)}
+  .msg-av.c4{background:oklch(0.58 0.14 110)}
+  .bubble{padding:8px 12px;background:var(--paper-2);border-radius:16px;font-size:13.5px;line-height:1.35;color:var(--ink)}
+  .msg.me .bubble{background:var(--ink);color:var(--paper)}
+  .name{font-size:10.5px;color:var(--ink-3);margin:6px 0 2px 32px;font-weight:500}
+  .sys{align-self:center;font-size:11px;color:var(--ink-3);padding:6px 12px;background:var(--paper-2);border-radius:20px;font-family:'JetBrains Mono',monospace;margin:6px 0;text-align:center}
+  .sys .a{color:var(--accent);font-weight:600}
+
+  /* Inline title detection in bubble */
+  .det{display:inline-block;padding:0 4px;background:oklch(0.93 0.07 60);border-radius:4px;border-bottom:1.5px dashed var(--accent);font-weight:500}
+
+  /* Composer */
+  .composer{padding:8px 10px 14px;border-top:1px solid var(--line-2);background:var(--paper);display:flex;align-items:center;gap:8px}
+  .comp-plus{width:34px;height:34px;border-radius:50%;background:var(--paper-2);display:grid;place-items:center;color:var(--ink-2);font-size:22px;font-weight:300;cursor:pointer}
+  .comp-plus.open{background:var(--ink);color:var(--paper);transform:rotate(45deg)}
+  .comp-input{flex:1;padding:8px 14px;background:var(--paper-2);border-radius:20px;font-size:13px;color:var(--ink-3)}
+  .comp-send{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center}
+
+  .plus-menu{position:absolute;left:10px;bottom:62px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;box-shadow:0 20px 40px -10px rgba(26,23,20,.25);z-index:50;width:calc(100% - 20px);animation:pop .18s}
+  @keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+  .plus-item{padding:10px 6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .plus-item:hover{background:var(--paper-2)}
+  .plus-icon{width:44px;height:44px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;color:var(--ink-2)}
+  .plus-item.feat .plus-icon{background:var(--ink);color:var(--paper);position:relative}
+  .plus-item.feat .plus-icon::after{content:"NEW";position:absolute;top:-5px;right:-6px;background:var(--accent);color:#fff;font-size:8px;font-weight:700;padding:2px 4px;border-radius:4px}
+  .plus-lbl{font-size:10.5px;color:var(--ink-2);text-align:center}
+  .plus-item.feat .plus-lbl{color:var(--ink);font-weight:600}
+
+  /* Auto-list scan sheet */
+  .scrim{position:absolute;inset:0;background:rgba(20,15,10,.45);backdrop-filter:blur(8px);z-index:80;display:flex;align-items:flex-end;animation:fade .2s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{background:var(--paper);width:100%;border-radius:28px 28px 0 0;padding:18px 16px;animation:slide .28s cubic-bezier(.22,.61,.36,1);max-height:94%;display:flex;flex-direction:column;overflow:hidden}
+  @keyframes slide{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .grabber{width:40px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 12px;flex:none}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+  .sheet-eye{font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);font-weight:600;margin-bottom:3px}
+  .sheet-title{font-family:'Instrument Serif',serif;font-size:22px;line-height:1.1}
+  .sheet-close{font-size:13px;color:var(--accent);font-weight:500;cursor:pointer}
+
+  .scan{background:var(--paper-2);border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .scan-pulse{width:10px;height:10px;border-radius:50%;background:var(--accent);position:relative}
+  .scan-pulse::after{content:"";position:absolute;inset:-6px;border-radius:50%;background:var(--accent);opacity:.3;animation:pulse 1.4s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.6);opacity:.4}100%{transform:scale(1.8);opacity:0}}
+  .scan .s1{font-size:12.5px;font-weight:600}
+  .scan .s2{font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+
+  .det-list{flex:1;overflow-y:auto;margin:0 -4px;padding:0 4px}
+  .det-list::-webkit-scrollbar{width:0}
+  .det-item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;margin-bottom:4px;background:var(--paper);border:1px solid var(--line-2)}
+  .det-thumb{width:36px;height:50px;border-radius:5px;flex:none;background:linear-gradient(135deg,#2c1e3a,#c2707a)}
+  .det-info{flex:1;min-width:0}
+  .det-t{font-size:13.5px;font-weight:600;line-height:1.2}
+  .det-m{font-size:10.5px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .det-badge{padding:1px 5px;border-radius:3px;font-size:9px;font-weight:600;letter-spacing:.04em;background:var(--tint);color:var(--ink-2);border:1px solid var(--line)}
+  .det-badge.hot{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .det-sw{width:34px;height:20px;border-radius:12px;background:var(--line);position:relative;cursor:pointer;flex:none}
+  .det-sw.on{background:var(--accent)}
+  .det-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .det-sw.on::after{transform:translateX(14px)}
+
+  .sec-h{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-3);font-weight:600;margin:8px 2px 6px;display:flex;justify-content:space-between}
+  .sec-h b{color:var(--ink)}
+
+  .submit-row{padding-top:10px;border-top:1px solid var(--line-2);display:flex;gap:8px}
+  .btn-ghost{flex:1;padding:12px;border-radius:12px;background:var(--paper-2);text-align:center;font-size:13px;color:var(--ink-2);cursor:pointer;font-weight:500}
+  .btn-primary{flex:2;padding:12px;border-radius:12px;background:var(--ink);color:var(--paper);text-align:center;font-size:13.5px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+  .btn-primary:disabled{background:var(--line);color:var(--ink-3)}
+
+  /* Pinned tournament */
+  .pin-wrap{padding:8px 12px 4px;position:sticky;top:0;z-index:5;background:var(--paper)}
+  .pin-badge{display:flex;align-items:center;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-3);padding:0 4px 6px;font-weight:500}
+  .pin-badge svg{width:11px;height:11px}
+  .tourney{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 24px -12px rgba(26,23,20,.18)}
+  .tourney-head{padding:12px 14px 10px;border-bottom:1px solid var(--line-2)}
+  .tourney-q{font-family:'Instrument Serif',serif;font-size:20px;line-height:1.15;letter-spacing:-.01em}
+  .bracket{padding:4px 14px 4px;display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-3);border-bottom:1px dashed var(--line-2)}
+  .bracket .pill{padding:2px 7px;border-radius:10px;background:var(--paper-2);display:inline-flex;align-items:center;gap:4px}
+  .bracket .pill.cur{background:var(--ink);color:var(--paper)}
+  .bracket .pill.done{background:var(--tint);color:var(--ink-2)}
+  .bracket .arrow{opacity:.3}
+
+  /* Duel */
+  .duel{padding:10px 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+  .duel .vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-style:italic;font-size:15px;z-index:3;border:4px solid var(--paper)}
+  .card{background:var(--paper-2);border:1.5px solid var(--line-2);border-radius:14px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+  .card:hover{border-color:var(--ink-3);transform:translateY(-2px)}
+  .card.voted{border-color:var(--accent);background:var(--tint);box-shadow:0 8px 20px -8px oklch(0.62 0.14 45 / 0.4)}
+  .card.voted::after{content:"OK";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:10px;font-weight:700;z-index:2}
+  .card-thumb{width:100%;height:130px;display:block}
+  .card-body{padding:10px}
+  .card-t{font-size:13px;font-weight:600;line-height:1.2;min-height:32px}
+  .card-m{font-size:10.5px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-top:3px}
+  .card-votes{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);display:flex;align-items:center;justify-content:space-between;font-size:10.5px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+  .card-votes .n{font-size:13px;color:var(--ink);font-weight:600}
+
+  .round-bar{padding:8px 14px 12px}
+  .rb-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink-3);font-family:'JetBrains Mono',monospace;margin-bottom:6px}
+  .rb-head b{color:var(--ink);font-weight:600}
+  .progress{height:3px;background:var(--line-2);border-radius:2px;overflow:hidden}
+  .progress .fill{height:100%;background:var(--accent);transition:width .5s cubic-bezier(.22,.61,.36,1)}
+
+  /* Timer ring */
+  .timer-row{padding:8px 14px 12px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line-2);background:var(--paper-2)}
+  .ring{width:36px;height:36px;position:relative;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring-bg{stroke:var(--line)}
+  .ring-fg{stroke:var(--accent);transition:stroke-dashoffset .3s}
+  .ring-fg.warn{stroke:oklch(0.65 0.18 40)}
+  .ring-fg.critical{stroke:oklch(0.6 0.24 25);animation:flash 1s infinite}
+  @keyframes flash{0%,100%{opacity:1}50%{opacity:.4}}
+  .ring-t{position:absolute;inset:0;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--ink)}
+  .timer-info{flex:1}
+  .timer-l{font-size:12.5px;font-weight:600}
+  .timer-s{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .timer-btn{padding:6px 10px;border-radius:8px;background:var(--paper);font-size:11px;font-weight:500;color:var(--ink-2);cursor:pointer;border:1px solid var(--line);font-family:inherit}
+
+  /* Final check */
+  .final-card{padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .final-lbl{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .final-thumb{width:120px;height:170px;border-radius:10px;background:linear-gradient(135deg,#2c1e3a,#c2707a);margin:6px auto;box-shadow:0 10px 30px -10px rgba(0,0,0,.25)}
+  .final-title{font-family:'Instrument Serif',serif;font-size:30px;font-style:italic;line-height:1;letter-spacing:-.01em}
+  .final-sub{font-size:11.5px;color:var(--ink-3);font-family:'JetBrains Mono',monospace}
+  .objection-row{display:flex;gap:8px;width:100%;margin-top:6px}
+  .obj-btn{flex:1;padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent;font-family:inherit}
+  .obj-btn.primary{background:var(--ink);color:var(--paper)}
+  .obj-btn.secondary{background:var(--paper-2);color:var(--ink-2);border-color:var(--line)}
+
+  /* Closed summary card */
+  .summary{padding:14px;background:var(--tint);border:1px solid oklch(0.85 0.08 60);border-radius:16px;margin:0 12px 10px;display:flex;gap:12px;align-items:center}
+  .sum-t{flex:1}
+  .sum-eye{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  .sum-title{font-family:'Instrument Serif',serif;font-size:22px;font-style:italic;line-height:1}
+  .sum-meta{font-size:11px;color:var(--ink-2);font-family:'JetBrains Mono',monospace;margin-top:4px}
+  .sum-thumb{width:50px;height:70px;border-radius:6px;background:linear-gradient(135deg,#2c1e3a,#c2707a);flex:none}
+
+  /* Tweaks */
+  .tweaks{position:fixed;bottom:20px;right:20px;width:280px;background:#1a1714;color:var(--paper);border-radius:16px;padding:14px;font-size:12.5px;z-index:1000;box-shadow:0 20px 50px -10px rgba(0,0,0,.4);display:none}
+  .tweaks.show{display:block}
+  .tw-title{font-family:'Instrument Serif',serif;font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .tw-title .x{font-size:13px;opacity:.5;cursor:pointer;font-family:inherit}
+  .tw-grp{margin-bottom:12px}
+  .tw-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:rgba(250,247,242,.5);margin-bottom:6px;font-weight:600}
+  .tw-opts{display:flex;gap:4px;flex-wrap:wrap}
+  .tw-opt{padding:6px 10px;background:rgba(250,247,242,.08);border-radius:8px;font-size:11.5px;cursor:pointer}
+  .tw-opt.on{background:var(--accent)}
+  .tw-sw{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+  .switch{width:38px;height:22px;background:var(--ink-3);border-radius:14px;position:relative;cursor:pointer;flex:none}
+  .switch.on{background:var(--accent)}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .18s}
+  .switch.on::after{transform:translateX(16px)}
+
+  /* Figma export mode: one frame per state */
+  body.figma-mode{display:block;min-height:auto;padding:20px}
+  body.figma-mode .figma-gallery{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  body.figma-mode .figma-screen{display:flex;flex-direction:column;gap:8px}
+  body.figma-mode .figma-label{font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-left:6px}
+  body.figma-mode .stage{max-width:none;display:block}
+  body.figma-mode .side, body.figma-mode .tweaks{display:none !important}
+  body.figma-mode .phone-wrap{justify-content:flex-start}
+
+  /* OKLCH-compatible fallbacks */
+  .av.c1,.msg-av.c1{background:#b86d5f}
+  .av.c2,.msg-av.c2{background:#4f9fb1}
+  .av.c3,.msg-av.c3{background:#7f70bb}
+  .av.c4,.msg-av.c4{background:#7ea35d}
+  .det{background:#f3e7cf}
+  .card.voted{box-shadow:0 8px 20px -8px rgba(58,139,255,.4)}
+  .ring-fg.warn{stroke:#f2b94d}
+  .ring-fg.critical{stroke:#e35d5d}
+
+  /* Cross prototype navigation */
+  .cross-nav{
+    position:fixed;
+    left:16px;
+    bottom:16px;
+    z-index:2000;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:rgba(10,15,28,.92);
+    border:1px solid #22304d;
+    border-radius:999px;
+    padding:8px 10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .cross-nav a{
+    color:#cdd9f2;
+    text-decoration:none;
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid transparent;
+    background:transparent;
+  }
+  .cross-nav a:hover{background:#1a2544;color:#fff}
+  .cross-nav a.active{
+    background:#3a8bff;
+    color:#fff;
+    border-color:#3a8bff;
+  }
+  @media (max-width:720px){
+    .cross-nav{
+      left:10px;
+      right:10px;
+      bottom:10px;
+      overflow:auto;
+      white-space:nowrap;
+    }
+  }
+</style>
+</head>
+<body>
+<nav class="cross-nav" aria-label="Prototype navigation">
+  <a href="./index.html">Index</a>
+  <a href="./prototype_1.html" class="active">Prototype 1</a>
+  <a href="./prototype_2.html">Prototype 2</a>
+  <a href="./prototype_3.html">Prototype 3</a>
+</nav>
+<div id="root"></div>
+<script>
+  const FIGMA_MODE = new URLSearchParams(window.location.search).has('figma');
+  const TWEAKS = /*EDITMODE-BEGIN*/{
+    "step": "plus",
+    "perRoundSecs": 30,
+    "showObjectionWindow": true
+  }/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef } = React;
+
+const Ic = {
+  Pin:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v6l3 3v4H9v-4l3-3V2"/><line x1="12" y1="15" x2="12" y2="22"/></svg>,
+  Back:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg>,
+  Info:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8"/></svg>,
+  Send:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="16" height="16"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>,
+  Cam:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+  Pic:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+  Mic:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>,
+  Wand:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><path d="M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8l1.4 1.4M12.2 6.2l1.4 1.4M17.8 6.2l1.4-1.4M4 22l9-9"/></svg>,
+  Trophy:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="20" height="20"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0V4zM6 4H3a2 2 0 0 0 0 4h3M18 4h3a2 2 0 0 1 0 4h-3"/></svg>,
+  Clock:()=><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+};
+
+// Auto-detected titles from the chat transcript
+const DETECTED = [
+  { id:'t1', title:'Past Lives', meta:'2023 | Drama | 1h 45m | MUBI', mentions:3, byPeople:['Sam','Riley'], hot:true, grad:['#2c1e3a','#c2707a'] },
+  { id:'t2', title:'Poor Things', meta:'2023 | Comedy | 2h 21m | MUBI', mentions:2, byPeople:['Sam'], hot:true, grad:['#0b1e40','#d6afff'] },
+  { id:'t3', title:'Dune: Part Two', meta:'2024 | Sci-Fi | 2h 46m | Max', mentions:2, byPeople:['Sam','Jordan'], hot:false, grad:['#78350f','#fde68a'] },
+  { id:'t4', title:'Barbie', meta:'2023 | Comedy | 1h 54m | Max', mentions:1, byPeople:['You'], hot:false, grad:['#ec4899','#fbcfe8'] },
+  { id:'t5', title:'Killers of the Flower Moon', meta:'2023 | Crime | 3h 26m | Apple TV+', mentions:1, byPeople:['Riley'], hot:false, grad:['#3f1006','#d97706'] },
+];
+
+// Chat transcript with detected titles
+const CHAT = [
+  { who:'riley', name:'Riley', color:'c2', parts:['movie night fri??']},
+  { who:'jordan', name:'Jordan', color:'c3', parts:['idk surprise me lol']},
+  { who:'sam', name:'Sam', color:'c4', parts:['','Dune 2',' or ','Poor Things','?'], hl:[1,3]},
+  { who:'riley', name:'Riley', color:'c2', parts:['already saw dune']},
+  { who:'sam', name:'Sam', color:'c4', parts:['','Past Lives',' is on mubi rn too'], hl:[1]},
+  { who:'riley', name:'Riley', color:'c2', parts:['we could do ','Killers of the Flower Moon',''], hl:[1]},
+  { who:'jordan', name:'Jordan', color:'c3', parts:['too long']},
+  { who:'me', name:'You', color:'c1', parts:['what about ','Barbie',' again'], hl:[1], mine:true},
+  { who:'sam', name:'Sam', color:'c4', parts:['we did that last month']},
+  { who:'me', name:'You', color:'c1', parts:["ok i'll just auto-list these"], mine:true},
+];
+
+const GROUP_SIZE = 4;
+
+function App({initialStep, figmaStatic=false, figmaLabel=''}){
+  const [step, setStep] = useState(initialStep || TWEAKS.step || 'duel');
+  const [tw, setTw] = useState(TWEAKS);
+  const [showTw, setShowTw] = useState(false);
+  const [plusOpen, setPlusOpen] = useState((initialStep || TWEAKS.step) === 'plus');
+  const [sheet, setSheet] = useState((initialStep || TWEAKS.step) === 'scan' ? 'scan' : null); // 'scan' | null
+  const [included, setIncluded] = useState(Object.fromEntries(DETECTED.slice(0,4).map(d=>[d.id,true])));
+
+  // Bracket: 4 titles -> 2 semis -> 1 final
+  const entries = DETECTED.filter(d => included[d.id]).slice(0,4);
+  const [bracket, setBracket] = useState(() => [
+    [entries[0], entries[1]],
+    [entries[2], entries[3]],
+  ]);
+  const [results, setResults] = useState([]); // winners per round
+  const [currentRound, setCurrentRound] = useState(0);
+  const [currentMatch, setCurrentMatch] = useState(0);
+  const [myVote, setMyVote] = useState(null);
+  const [matchVotes, setMatchVotes] = useState({a:1, b:2}); // others' votes for demo
+  const [timeLeft, setTimeLeft] = useState(tw.perRoundSecs || 30);
+
+  // Timer
+  useEffect(()=>{
+    if (step!=='duel') return;
+    if (timeLeft<=0) return;
+    const t = setInterval(()=> setTimeLeft(s=>Math.max(0,s-1)), 1000);
+    return ()=>clearInterval(t);
+  },[step, timeLeft]);
+
+  // Reset timer when switching matches
+  useEffect(()=>{ if (step==='duel') setTimeLeft(tw.perRoundSecs||30); },[currentMatch, currentRound, step, tw.perRoundSecs]);
+
+  useEffect(()=>{
+    if (figmaStatic) return;
+    const h = e => {
+      if (e.data?.type==='__activate_edit_mode') setShowTw(true);
+      if (e.data?.type==='__deactivate_edit_mode') setShowTw(false);
+    };
+    window.addEventListener('message', h);
+    window.parent.postMessage({type:'__edit_mode_available'},'*');
+    return ()=>window.removeEventListener('message', h);
+  },[]);
+
+  const setTweak = (k,v) => {
+    if (figmaStatic) return;
+    const next={...tw,[k]:v}; setTw(next);
+    if (k==='step') setStep(v);
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits:{[k]:v}},'*');
+  };
+
+  const match = step==='duel' ? (currentRound===0 ? bracket[currentMatch] : [results[0], results[1]]) : null;
+  const totalRounds = currentRound===0 ? bracket.length + 1 : 1;
+
+  const vote = (which) => {
+    if (myVote!==null) return;
+    setMyVote(which);
+    // auto-advance after short delay
+    setTimeout(()=> advance(which), 700);
+  };
+
+  const advance = (myPick) => {
+    const myPicked = match[myPick];
+    // Combine with others' votes - my pick gets a bonus
+    const winner = myPicked;
+    if (currentRound===0){
+      const newResults = [...results, winner];
+      setResults(newResults);
+      if (currentMatch+1 < bracket.length){
+        setCurrentMatch(currentMatch+1);
+        setMyVote(null);
+        setMatchVotes({a:2,b:1});
+      } else {
+        setCurrentRound(1);
+        setCurrentMatch(0);
+        setMyVote(null);
+        setMatchVotes({a:2,b:1});
+      }
+    } else {
+      // Final round ended
+      setStep('final');
+      setTweak('step','final');
+    }
+  };
+
+  const pct = ((tw.perRoundSecs||30) ? (timeLeft/(tw.perRoundSecs||30))*100 : 0);
+  const ringR = 14, ringC = 2*Math.PI*ringR;
+  const ringOffset = ringC*(1-pct/100);
+  const ringClass = timeLeft <= 5 ? 'critical' : timeLeft<=10?'warn':'';
+
+  const thumb = (g) => ({background:`linear-gradient(135deg, ${g[0]}, ${g[1]})`});
+
+  const steps = [
+    { k:'chat', t:'Titles mentioned in chat', s:'Auto-detected & highlighted live' },
+    { k:'plus', t:'Tap + -> Consensus', s:'Same entry as photos, mic' },
+    { k:'scan', t:'Review auto-list', s:'Remove or include detected titles' },
+    { k:'duel', t:'Pairwise tournament', s:'Timer per match, one choice at a time' },
+    { k:'final', t:'Final check + objection', s:'Short window to block or confirm' },
+    { k:'closed', t:'Pinned result card', s:'Shared memory in the thread' },
+  ];
+
+  const renderBracket = () => {
+    const m0w = results[0];
+    const m1w = results[1];
+    return (
+      <div className="bracket">
+        <span className={'pill ' + (currentRound===0&&currentMatch===0?'cur':(m0w?'done':''))}>
+          M1 {m0w?`| ${m0w.title.split(' ')[0]}`:''}
+        </span>
+        <span className="arrow">-></span>
+        <span className={'pill ' + (currentRound===0&&currentMatch===1?'cur':(m1w?'done':''))}>
+          M2 {m1w?`| ${m1w.title.split(' ')[0]}`:''}
+        </span>
+        <span className="arrow">-></span>
+        <span className={'pill ' + (currentRound===1?'cur':'')}>Final</span>
+      </div>
+    );
+  };
+
+  const renderDuel = () => {
+    if (!match || !match[0] || !match[1]) return null;
+    const [a, b] = match;
+    const votesA = matchVotes.a + (myVote===0?1:0);
+    const votesB = matchVotes.b + (myVote===1?1:0);
+    const totalV = votesA + votesB;
+    return (
+      <div className="pin-wrap">
+        <div className="pin-badge"><Ic.Pin/> Pinned | Pairwise round {currentRound+1}/2</div>
+        <div className="tourney">
+          <div className="tourney-head">
+            <div className="tourney-q">Friday movie night</div>
+          </div>
+          {renderBracket()}
+          <div className="duel">
+            <div className={'card '+(myVote===0?'voted':'')} onClick={()=>vote(0)}>
+              <div className="card-thumb" style={thumb(a.grad)}/>
+              <div className="card-body">
+                <div className="card-t">{a.title}</div>
+                <div className="card-m">{a.meta}</div>
+                <div className="card-votes"><span>votes</span><span className="n">{votesA}</span></div>
+              </div>
+            </div>
+            <div className="vs">vs</div>
+            <div className={'card '+(myVote===1?'voted':'')} onClick={()=>vote(1)}>
+              <div className="card-thumb" style={thumb(b.grad)}/>
+              <div className="card-body">
+                <div className="card-t">{b.title}</div>
+                <div className="card-m">{b.meta}</div>
+                <div className="card-votes"><span>votes</span><span className="n">{votesB}</span></div>
+              </div>
+            </div>
+          </div>
+          <div className="round-bar">
+            <div className="rb-head">
+              <span>Round progress</span>
+              <span><b>{totalV}</b>/{GROUP_SIZE} voted</span>
+            </div>
+            <div className="progress"><div className="fill" style={{width:(totalV/GROUP_SIZE*100)+'%'}}/></div>
+          </div>
+          <div className="timer-row">
+            <div className="ring">
+              <svg width="36" height="36">
+                <circle className="ring-bg" cx="18" cy="18" r={ringR} strokeWidth="3" fill="none"/>
+                <circle className={'ring-fg '+ringClass} cx="18" cy="18" r={ringR} strokeWidth="3" fill="none" strokeDasharray={ringC} strokeDashoffset={ringOffset} strokeLinecap="round"/>
+              </svg>
+              <div className="ring-t">{timeLeft}</div>
+            </div>
+            <div className="timer-info">
+              <div className="timer-l">{timeLeft<=0?'Round closing...':`Vote - ${timeLeft}s left`}</div>
+              <div className="timer-s">{myVote!==null?'Your vote locked in | anonymous':'Tap a card to pick'}</div>
+            </div>
+            <div className="timer-btn" onClick={()=>setTimeLeft((tw.perRoundSecs||30))}>+30s</div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderFinal = () => (
+    <div className="pin-wrap">
+      <div className="pin-badge"><Ic.Pin/> Final check | objection window</div>
+      <div className="tourney">
+        <div className="tourney-head">
+          <div className="tourney-q">One clear winner - confirming in 2:00</div>
+        </div>
+        <div className="final-card">
+          <div className="final-lbl">Tournament winner</div>
+          <div className="final-thumb" style={thumb(DETECTED[0].grad)}/>
+          <div className="final-title">{DETECTED[0].title}</div>
+          <div className="final-sub">3 pairwise wins | Mon 8:47 PM</div>
+          {tw.showObjectionWindow && (
+            <div className="objection-row">
+              <div className="obj-btn secondary">Object | rerun</div>
+              <div className="obj-btn primary" onClick={()=>{setStep('closed');setTweak('step','closed');}}>Confirm pick</div>
+            </div>
+          )}
+        </div>
+        <div className="timer-row">
+          <div className="ring">
+            <svg width="36" height="36">
+              <circle className="ring-bg" cx="18" cy="18" r={ringR} strokeWidth="3" fill="none"/>
+              <circle className="ring-fg" cx="18" cy="18" r={ringR} strokeWidth="3" fill="none" strokeDasharray={ringC} strokeDashoffset={ringC*0.3} strokeLinecap="round"/>
+            </svg>
+            <div className="ring-t">1:24</div>
+          </div>
+          <div className="timer-info">
+            <div className="timer-l">Auto-confirms in 1:24</div>
+            <div className="timer-s">Any member can object to rerun the final</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderScan = () => (
+    <div className="scrim" onClick={e=>{if(e.target.classList.contains('scrim'))setSheet(null);}}>
+      <div className="sheet" style={{height:'88%'}}>
+        <div className="grabber"/>
+        <div className="sheet-head">
+          <div>
+            <div className="sheet-eye">Auto-list | 5 titles detected</div>
+            <div className="sheet-title">Start a pairwise vote</div>
+          </div>
+          <div className="sheet-close" onClick={()=>setSheet(null)}>Cancel</div>
+        </div>
+        <div className="scan">
+          <div className="scan-pulse"/>
+          <div style={{flex:1}}>
+            <div className="s1">Scanned last 37 messages</div>
+            <div className="s2">5 titles | 3 hot (mentioned by 2+)</div>
+          </div>
+        </div>
+        <div className="sec-h"><b>Detected titles</b><span>tap to include</span></div>
+        <div className="det-list">
+          {DETECTED.map(d => (
+            <div key={d.id} className="det-item">
+              <div className="det-thumb" style={thumb(d.grad)}/>
+              <div className="det-info">
+                <div className="det-t">{d.title}</div>
+                <div className="det-m">
+                  <span className={'det-badge '+(d.hot?'hot':'')}>x{d.mentions}</span>
+                  <span>{d.meta}</span>
+                </div>
+              </div>
+              <div className={'det-sw '+(included[d.id]?'on':'')} onClick={()=>setIncluded({...included,[d.id]:!included[d.id]})}/>
+            </div>
+          ))}
+        </div>
+        <div className="submit-row" style={{marginTop:10}}>
+          <div className="btn-ghost" onClick={()=>setSheet(null)}>Back</div>
+          <button className="btn-primary" onClick={()=>{
+            const picks = DETECTED.filter(d=>included[d.id]).slice(0,4);
+            setBracket([[picks[0],picks[1]],[picks[2],picks[3]]]);
+            setResults([]); setCurrentRound(0); setCurrentMatch(0); setMyVote(null);
+            setSheet(null); setPlusOpen(false);
+            setStep('duel'); setTweak('step','duel');
+            setTimeLeft(tw.perRoundSecs||30);
+          }}>
+            Start tournament | {Object.values(included).filter(Boolean).length} titles
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderBubble = (m, i) => {
+    const inChatStep = step==='chat';
+    const stack = i>0 && CHAT[i-1].who===m.who;
+    return (
+      <React.Fragment key={i}>
+        {!stack && !m.mine && <div className="name">{m.name}</div>}
+        <div className={'msg '+(m.mine?'me':'')}>
+          {!m.mine && <div className={'msg-av '+m.color}/>}
+          <div className="bubble">
+            {m.parts.map((p, j) => m.hl?.includes(j) && inChatStep
+              ? <span key={j} className="det">{p}</span>
+              : <span key={j}>{p}</span>
+            )}
+          </div>
+        </div>
+      </React.Fragment>
+    );
+  };
+
+  return (
+    <div className={figmaStatic ? 'figma-screen' : ''} data-state={step}>
+      {figmaStatic && <div className="figma-label">{figmaLabel || step}</div>}
+      <div className="stage">
+      <div className="side">
+        <div className="brand"><div className="brand-mark">H</div><div className="brand-name"><em>Group Media Consensus</em> - auto-list + pairwise</div></div>
+        <div className="side-label">Flow</div>
+        {steps.map((s,i)=>{
+          const curIdx = steps.findIndex(x=>x.k===step);
+          return (
+            <div key={s.k} className={'step '+(step===s.k?'active':'')+(i<curIdx?' done':'')}
+              onClick={()=>{
+                setStep(s.k); setTweak('step',s.k);
+                setPlusOpen(s.k==='plus');
+                setSheet(s.k==='scan'?'scan':null);
+                if (s.k==='duel'){ setResults([]); setCurrentRound(0); setCurrentMatch(0); setMyVote(null); setTimeLeft(tw.perRoundSecs||30); }
+              }}>
+              <div className="step-num">{String(i+1).padStart(2,'0')}</div>
+              <div><div className="step-title">{s.t}</div><div className="step-sub">{s.s}</div></div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="phone-wrap">
+        <div className="phone">
+          <div className="screen">
+            <div className="notch"/>
+            <div className="chat-header">
+              <div className="chat-back"><Ic.Back/></div>
+              <div className="avs">
+                <div className="av c1">Y</div><div className="av c2">R</div><div className="av c3">J</div><div className="av c4">S</div>
+              </div>
+              <div className="ct"><div className="t1">Movie Night Crew</div><div className="t2">You, Riley, Jordan, Sam</div></div>
+              <div className="chat-back"><Ic.Info/></div>
+            </div>
+
+            <div className="body">
+              <div className="day">TUE | 7:43 PM</div>
+
+              {(step==='chat' || step==='plus') && (
+                <div className="bubbles">
+                  {CHAT.map((m,i)=>renderBubble(m,i))}
+                  {step==='chat' && (
+                    <div className="sys">Detected: <span className="a">5 titles</span> - tap + to start a pairwise vote</div>
+                  )}
+                </div>
+              )}
+
+              {(step==='duel') && (
+                <>
+                  {renderDuel()}
+                  <div className="bubbles" style={{marginTop:6}}>
+                    <div className="sys"><span className="a">You</span> auto-listed 4 titles | pairwise tournament started</div>
+                    <div className="name">Riley</div>
+                    <div className="msg"><div className="msg-av c2"/><div className="bubble">oh thank god head-to-head is way easier</div></div>
+                    <div className="name">Jordan</div>
+                    <div className="msg"><div className="msg-av c3"/><div className="bubble">voted. timer is stressing me out in a good way</div></div>
+                  </div>
+                </>
+              )}
+
+              {(step==='final') && (
+                <>
+                  {renderFinal()}
+                  <div className="bubbles" style={{marginTop:6}}>
+                    <div className="sys">Tournament complete | Final check in progress</div>
+                    <div className="name">Sam</div>
+                    <div className="msg"><div className="msg-av c4"/><div className="bubble">no objections, Past Lives it is.</div></div>
+                  </div>
+                </>
+              )}
+
+              {(step==='closed') && (
+                <>
+                  <div className="pin-wrap">
+                    <div className="pin-badge"><Ic.Pin/> Decision finalized</div>
+                  </div>
+                  <div className="summary">
+                    <div className="sum-thumb" style={thumb(DETECTED[0].grad)}/>
+                    <div className="sum-t">
+                      <div className="sum-eye"><Ic.Trophy style={{verticalAlign:'-3px'}}/>  Group pick</div>
+                      <div className="sum-title">Past Lives</div>
+                      <div className="sum-meta">3 rounds | 0 objections | 4:12 total</div>
+                    </div>
+                  </div>
+                  <div className="bubbles">
+                    <div className="sys">Tournament closed | <span className="a">Past Lives</span> wins the bracket</div>
+                    <div className="name">Riley</div>
+                    <div className="msg"><div className="msg-av c2"/><div className="bubble">8pm my place</div></div>
+                    <div className="msg me"><div className="bubble">bringing snacks.</div></div>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="composer">
+              <div className={'comp-plus '+(plusOpen?'open':'')}
+                onClick={()=>{setPlusOpen(!plusOpen); if(step==='chat'){setStep('plus');setTweak('step','plus');}}}>+</div>
+              <div className="comp-input">iMessage</div>
+              <div className="comp-send"><Ic.Send/></div>
+            </div>
+
+            {plusOpen && (
+              <div className="plus-menu">
+                <div className="plus-item"><div className="plus-icon"><Ic.Cam/></div><div className="plus-lbl">Camera</div></div>
+                <div className="plus-item"><div className="plus-icon"><Ic.Pic/></div><div className="plus-lbl">Photos</div></div>
+                <div className="plus-item"><div className="plus-icon"><Ic.Mic/></div><div className="plus-lbl">Audio</div></div>
+                <div className="plus-item feat" onClick={()=>{setSheet('scan');setStep('scan');setTweak('step','scan');}}>
+                  <div className="plus-icon"><Ic.Wand/></div><div className="plus-lbl">Consensus</div>
+                </div>
+              </div>
+            )}
+
+            {sheet==='scan' && renderScan()}
+          </div>
+        </div>
+      </div>
+
+      <div className={'tweaks '+(showTw?'show':'')}>
+        <div className="tw-title">Tweaks <span className="x" onClick={()=>setShowTw(false)}>close</span></div>
+        <div className="tw-grp">
+          <div className="tw-lbl">Step</div>
+          <div className="tw-opts">
+            {['chat','plus','scan','duel','final','closed'].map(s=>(
+              <div key={s} className={'tw-opt '+(step===s?'on':'')} onClick={()=>{
+                setStep(s);setTweak('step',s);
+                setPlusOpen(s==='plus');
+                setSheet(s==='scan'?'scan':null);
+                if(s==='duel'){setResults([]);setCurrentRound(0);setCurrentMatch(0);setMyVote(null);setTimeLeft(tw.perRoundSecs||30);}
+              }}>{s}</div>
+            ))}
+          </div>
+        </div>
+        <div className="tw-grp">
+          <div className="tw-lbl">Seconds per match</div>
+          <div className="tw-opts">
+            {[15,30,60,120].map(n=>(
+              <div key={n} className={'tw-opt '+(tw.perRoundSecs===n?'on':'')} onClick={()=>{setTweak('perRoundSecs',n);setTimeLeft(n);}}>{n}s</div>
+            ))}
+          </div>
+        </div>
+        <div className="tw-grp">
+          <div className="tw-sw">
+            <span>Show objection window</span>
+            <div className={'switch '+(tw.showObjectionWindow?'on':'')} onClick={()=>setTweak('showObjectionWindow',!tw.showObjectionWindow)}/>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+if (FIGMA_MODE) {
+  document.body.classList.add('figma-mode');
+  const states = ['chat','plus','scan','duel','final','closed'];
+  const gallery = (
+    <div className="figma-gallery">
+      {states.map((s) => (
+        <App key={s} initialStep={s} figmaStatic={true} figmaLabel={`pairwise-${s}`} />
+      ))}
+    </div>
+  );
+  ReactDOM.createRoot(document.getElementById('root')).render(gallery);
+} else {
+  ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+}
+</script>
+</body>
+</html>

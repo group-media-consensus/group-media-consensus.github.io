@@ -1,0 +1,1002 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Group Media Consensus - Shared Pinned Poll</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<template id="__bundler_thumbnail" data-bg-color="#090b12">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0b1022"/>
+    <rect x="440" y="140" width="320" height="520" rx="52" fill="#1a1714"/>
+    <rect x="456" y="156" width="288" height="488" rx="40" fill="#faf7f2"/>
+    <rect x="488" y="220" width="224" height="200" rx="18" fill="#1a1714"/>
+    <text x="600" y="290" font-family="Instrument Serif, serif" font-style="italic" font-size="28" fill="#faf7f2" text-anchor="middle">Pin a decision</text>
+    <rect x="508" y="320" width="184" height="18" rx="4" fill="#d57a4c"/>
+    <rect x="508" y="350" width="120" height="10" rx="2" fill="#faf7f2" opacity="0.4"/>
+    <rect x="508" y="370" width="160" height="10" rx="2" fill="#faf7f2" opacity="0.25"/>
+    <rect x="488" y="440" width="224" height="44" rx="10" fill="#f3eee6"/>
+    <rect x="488" y="492" width="224" height="44" rx="10" fill="#f3eee6"/>
+    <rect x="488" y="544" width="224" height="44" rx="10" fill="#f3eee6"/>
+  </svg>
+</template>
+<style>
+  :root{
+    --bg:#090b12;
+    --ink:#f2f6ff;
+    --ink-2:#b2c0df;
+    --ink-3:#8093b8;
+    --paper:#0f1320;
+    --paper-2:#151c2e;
+    --line:#2d3854;
+    --line-2:#1e2740;
+    --accent:#3a8bff;
+    --accent-ink:#ffffff;
+    --tint:#1a2544;
+    --mine:#2f7ef7;
+    --lead:#1a2544;
+    --ok:#42c675;
+    --warn:#f2b94d;
+  }
+
+  html,body{background:radial-gradient(circle at top,#1b2540 0%,#090b12 58%) !important;color:var(--ink)}
+  body{background:radial-gradient(circle at top,#1b2540 0%,#090b12 58%) !important}
+  .phone{background:#0a0f1c !important;border:1px solid #22304d}
+  .screen{background:var(--paper) !important}
+  .chat-header{background:#11192c !important;border-bottom-color:var(--line) !important}
+  .body{background:var(--paper) !important}
+  .composer{background:#11192c !important;border-top-color:var(--line) !important}
+  .bubble{background:var(--paper-2);color:var(--ink)}
+  .msg.me .bubble{background:#2f7ef7 !important;color:#fff !important}
+  .btn-primary{background:var(--accent) !important;color:#fff !important}
+  .btn-primary:disabled{background:#1e2740 !important;color:#5e6e93 !important}
+  .comp-plus.open{background:var(--accent) !important;color:#fff !important}
+  .comp-send{background:var(--accent) !important}
+  .step-num{background:var(--paper) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .step.active .step-num{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+  .step.done .step-num{background:#42c675 !important;color:#fff !important;border-color:#42c675 !important}
+  .step.active{background:var(--paper) !important;border-color:var(--line) !important}
+  .step:hover{background:var(--paper-2) !important}
+  .brand-mark{background:var(--accent) !important;color:#fff !important}
+  .paper-note{background:var(--paper) !important;border-color:var(--line) !important;color:var(--ink-2) !important}
+  .paper-note b{color:var(--ink) !important}
+  .tag{color:var(--accent) !important}
+  .notch{background:#000 !important}
+  .pin-wrap{background:var(--paper) !important}
+  .tourney,.final-card,.det-item,.card{background:var(--paper) !important;border-color:var(--line) !important}
+  .card{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .card.voted{background:#18284a !important;border-color:var(--accent) !important;box-shadow:0 8px 20px -8px rgba(58,139,255,.45) !important}
+  .card.voted::after{background:var(--accent) !important}
+  .summary{background:#142038 !important;border-color:#2a3a60 !important}
+  .sum-eye{color:var(--accent) !important}
+  .final-lbl{color:var(--accent) !important}
+  .tourney-head{border-bottom-color:var(--line) !important}
+  .bracket{border-bottom-color:var(--line-2) !important}
+  .bracket .pill{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .bracket .pill.cur{background:var(--accent) !important;color:#fff !important}
+  .bracket .pill.done{background:#18284a !important;color:var(--ink-2) !important}
+  .timer-row{background:#11192c !important;border-top-color:var(--line) !important}
+  .timer-btn{background:var(--paper) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .vs{background:var(--accent) !important;color:#fff !important;border-color:var(--paper) !important}
+  .progress{background:var(--line-2) !important}
+  .progress .fill{background:var(--accent) !important}
+  .ring-bg{stroke:var(--line) !important}
+  .ring-fg{stroke:var(--accent) !important}
+  .ring-t{color:var(--ink) !important}
+  .comp-input{background:var(--paper-2) !important;color:var(--ink-3) !important}
+  .comp-plus{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .plus-menu{background:var(--paper) !important;border-color:var(--line) !important}
+  .plus-icon{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .plus-item.feat .plus-icon{background:var(--accent) !important;color:#fff !important}
+  .plus-item:hover{background:var(--paper-2) !important}
+  .sheet{background:var(--paper) !important}
+  .grabber{background:var(--line) !important}
+  .btn-ghost{background:var(--paper-2) !important;color:var(--ink-2) !important}
+  .det-item{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .det-sw{background:var(--line) !important}
+  .det-sw.on{background:var(--accent) !important}
+  .det-badge{background:#18284a !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .det-badge.hot{background:var(--accent) !important;color:#fff !important;border-color:var(--accent) !important}
+  .sys{background:var(--paper-2) !important;color:var(--ink-3) !important}
+  .sys .a{color:var(--accent) !important}
+  .det{background:#18284a !important;border-bottom-color:var(--accent) !important;color:var(--ink) !important}
+  .av{border-color:#0a0f1c !important}
+  .card-votes{border-top-color:var(--line) !important;color:var(--ink-3) !important}
+  .card-votes .n{color:var(--ink) !important}
+  .day{color:var(--ink-3) !important}
+  .rb-head{color:var(--ink-3) !important}
+  .rb-head b{color:var(--ink) !important}
+  .timer-l{color:var(--ink) !important}
+  .timer-s{color:var(--ink-3) !important}
+  .scan{background:var(--paper-2) !important;border-color:var(--line-2) !important}
+  .sec-h{color:var(--ink-3) !important}
+  .sec-h b{color:var(--ink) !important}
+  .sheet-eye{color:var(--ink-3) !important}
+  .sheet-title{color:var(--ink) !important}
+  .sheet-close{color:var(--accent) !important}
+  .final-title,.sum-title,.tourney-q{color:var(--ink) !important}
+  .det-t{color:var(--ink) !important}
+  .det-m{color:var(--ink-3) !important}
+  .card-t{color:var(--ink) !important}
+  .card-m{color:var(--ink-3) !important}
+  .final-sub{color:var(--ink-3) !important}
+  .sum-meta{color:var(--ink-2) !important}
+  .obj-btn.primary{background:var(--accent) !important;color:#fff !important}
+  .obj-btn.secondary{background:var(--paper-2) !important;color:var(--ink-2) !important;border-color:var(--line) !important}
+  .name{color:var(--ink-3) !important}
+  .ct .t1{color:var(--ink) !important}
+  .ct .t2{color:var(--ink-3) !important}
+  .pin-badge{color:var(--ink-3) !important}
+  .chat-back{color:var(--ink-2) !important}
+  .scrim{background:rgba(5,8,18,.65) !important}
+  .tweaks{background:#0c1220 !important;border:1px solid #22304d}
+  .tw-opt.on{background:var(--accent) !important}
+  .switch.on{background:var(--accent) !important}
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px}
+  .serif{font-family:'Instrument Serif',serif;font-weight:400;letter-spacing:-0.01em}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* Stage */
+  .stage{width:100%;max-width:1400px;display:grid;grid-template-columns:360px 1fr;gap:32px;align-items:start}
+  @media (max-width:1100px){.stage{grid-template-columns:1fr}}
+
+  /* Sidebar */
+  .side{position:sticky;top:32px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:'Instrument Serif',serif;font-size:22px;font-style:italic}
+  .brand-name{font-size:22px;font-family:'Instrument Serif',serif;letter-spacing:-0.02em}
+  .brand-name em{font-style:italic}
+  .side-label{font-size:11px;text-transform:uppercase;letter-spacing:0.14em;color:var(--ink-3);margin:0 0 10px 2px;font-weight:500}
+  .step{display:flex;gap:12px;padding:14px 14px;border-radius:12px;cursor:pointer;transition:all .2s;border:1px solid transparent}
+  .step:hover{background:var(--paper-2)}
+  .step.active{background:var(--paper);border-color:var(--line)}
+  .step-num{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;flex:none;background:var(--paper);color:var(--ink-2)}
+  .step.active .step-num{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .step.done .step-num{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .step-title{font-weight:600;font-size:14px;line-height:1.3;margin-bottom:2px}
+  .step-sub{font-size:12px;color:var(--ink-3);line-height:1.4}
+
+  .paper-note{margin-top:24px;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:12px;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+  .paper-note b{color:var(--ink);font-weight:600}
+  .paper-note .tag{display:inline-block;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:6px}
+
+  /* Phone */
+  .phone-wrap{display:flex;justify-content:center}
+  .phone{width:390px;height:820px;background:#111;border-radius:52px;padding:10px;box-shadow:0 40px 80px -20px rgba(40,30,20,0.35),0 0 0 1px rgba(0,0,0,.1);position:relative}
+  .screen{width:100%;height:100%;background:var(--paper);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:120px;height:32px;background:#000;border-radius:20px;z-index:100}
+
+  /* Chat header */
+  .chat-header{padding:52px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line-2);background:var(--paper);position:relative;z-index:10}
+  .chat-back{width:28px;height:28px;display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
+  .chat-avatars{display:flex;margin-right:4px}
+  .av{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);margin-left:-8px;display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff;font-family:'Inter Tight',sans-serif}
+  .av:first-child{margin-left:0}
+  .av.c1{background:oklch(0.58 0.14 30)}
+  .av.c2{background:oklch(0.58 0.12 180)}
+  .av.c3{background:oklch(0.58 0.13 280)}
+  .av.c4{background:oklch(0.58 0.14 110)}
+  .chat-title{flex:1;line-height:1.15}
+  .chat-title .t1{font-size:14px;font-weight:600}
+  .chat-title .t2{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .chat-action{width:28px;height:28px;display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
+
+  /* Messages */
+  .chat-body{flex:1;overflow-y:auto;padding:0;display:flex;flex-direction:column;background:var(--paper)}
+  .chat-body::-webkit-scrollbar{width:0}
+  .day-stamp{text-align:center;font-size:11px;color:var(--ink-3);padding:14px 0 8px;font-family:'JetBrains Mono',monospace;letter-spacing:0.06em}
+
+  /* Pinned poll module */
+  .pin-wrap{padding:8px 12px 4px;position:sticky;top:0;z-index:5;background:linear-gradient(to bottom, var(--paper) 85%, rgba(250,247,242,0))}
+  .pin-badge{display:flex;align-items:center;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.14em;color:var(--ink-3);padding:0 4px 6px;font-weight:500}
+  .pin-badge svg{width:11px;height:11px}
+  .poll-card{background:#1a1714;color:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 12px 28px -10px rgba(26,23,20,0.4)}
+  .poll-card.light{background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 20px -10px rgba(26,23,20,0.15)}
+  .poll-head{padding:14px 16px 10px;display:flex;align-items:flex-start;gap:10px}
+  .poll-head-l{flex:1}
+  .poll-q{font-family:'Instrument Serif',serif;font-size:22px;line-height:1.15;letter-spacing:-0.01em;margin-bottom:6px}
+  .poll-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:rgba(250,247,242,0.6);font-family:'JetBrains Mono',monospace}
+  .poll-card.light .poll-meta{color:var(--ink-3)}
+  .poll-meta .dot{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:0.5}
+  .poll-collapse{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:rgba(250,247,242,0.08);cursor:pointer;color:var(--paper);flex:none}
+  .poll-card.light .poll-collapse{background:var(--paper-2);color:var(--ink-2)}
+
+  .countdown{display:flex;align-items:baseline;gap:8px;padding:4px 16px 12px}
+  .cd-val{font-family:'Instrument Serif',serif;font-size:26px;font-style:italic}
+  .cd-lbl{font-size:11px;color:rgba(250,247,242,0.55);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.1em}
+  .poll-card.light .cd-lbl{color:var(--ink-3)}
+  .cd-bar{height:2px;background:rgba(250,247,242,0.1);border-radius:2px;margin:0 16px 12px;overflow:hidden}
+  .poll-card.light .cd-bar{background:var(--line-2)}
+  .cd-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .6s}
+
+  .opt-list{padding:4px 10px 10px;display:flex;flex-direction:column;gap:6px}
+  .opt{position:relative;padding:12px 14px;border-radius:12px;background:rgba(250,247,242,0.05);cursor:pointer;transition:all .2s;overflow:hidden;border:1px solid transparent}
+  .poll-card.light .opt{background:var(--paper-2);border-color:var(--line-2)}
+  .opt:hover{background:rgba(250,247,242,0.08)}
+  .poll-card.light .opt:hover{background:#ede6d9}
+  .opt.voted{border-color:var(--accent)}
+  .opt.voted .opt-check{opacity:1}
+  .opt-fill{position:absolute;inset:0;background:rgba(250,247,242,0.04);width:0;transition:width .5s cubic-bezier(.22,.61,.36,1);border-radius:12px}
+  .poll-card.light .opt-fill{background:oklch(0.93 0.05 60)}
+  .opt.leading .opt-fill{background:oklch(0.72 0.12 45 / 0.25)}
+  .poll-card.light .opt.leading .opt-fill{background:oklch(0.88 0.08 60)}
+  .opt-row{position:relative;display:flex;align-items:center;gap:12px}
+  .opt-rank{font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(250,247,242,0.4);width:16px;flex:none}
+  .poll-card.light .opt-rank{color:var(--ink-3)}
+  .opt-title{flex:1;font-size:14px;font-weight:500;line-height:1.2}
+  .opt-sub{font-size:11px;color:rgba(250,247,242,0.5);margin-top:2px;font-family:'JetBrains Mono',monospace}
+  .poll-card.light .opt-sub{color:var(--ink-3)}
+  .opt-count{font-family:'JetBrains Mono',monospace;font-size:12px;color:rgba(250,247,242,0.7);flex:none;min-width:28px;text-align:right}
+  .poll-card.light .opt-count{color:var(--ink-2)}
+  .opt-check{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(250,247,242,0.3);display:grid;place-items:center;flex:none;opacity:0;transition:all .2s}
+  .poll-card.light .opt-check{border-color:var(--line)}
+  .opt.voted .opt-check{background:var(--accent);border-color:var(--accent);opacity:1}
+  .opt.voted .opt-check svg{color:#fff}
+
+  .opt-add{padding:10px 14px;text-align:center;font-size:12.5px;color:rgba(250,247,242,0.55);cursor:pointer;border-radius:10px;border:1px dashed rgba(250,247,242,0.15);margin-top:4px;font-family:'JetBrains Mono',monospace;transition:all .2s}
+  .poll-card.light .opt-add{color:var(--ink-3);border-color:var(--line)}
+  .opt-add:hover{color:var(--paper);border-color:rgba(250,247,242,0.3)}
+  .poll-card.light .opt-add:hover{color:var(--ink);border-color:var(--ink-3);background:var(--paper-2)}
+
+  .poll-foot{padding:10px 16px 14px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(250,247,242,0.06);font-size:11px;color:rgba(250,247,242,0.55)}
+  .poll-card.light .poll-foot{border-top-color:var(--line-2);color:var(--ink-3)}
+  .voters{display:flex;align-items:center;gap:6px}
+  .voter-dots{display:flex}
+  .vd{width:14px;height:14px;border-radius:50%;background:rgba(250,247,242,0.2);margin-left:-3px;border:1.5px solid #1a1714}
+  .poll-card.light .vd{border-color:var(--paper);background:var(--line)}
+  .vd:first-child{margin-left:0}
+  .vd.filled{background:var(--accent)}
+  .anon-lock{display:flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em}
+
+  /* Winner state */
+  .winner-crown{padding:16px 16px 4px;display:flex;align-items:center;gap:10px}
+  .winner-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.18em;color:var(--accent);font-weight:600}
+  .winner-title{font-family:'Instrument Serif',serif;font-size:28px;font-style:italic;line-height:1;margin-top:4px}
+  .winner-stats{padding:4px 16px 14px;display:flex;gap:16px;font-size:11px;color:rgba(250,247,242,0.6);font-family:'JetBrains Mono',monospace}
+  .poll-card.light .winner-stats{color:var(--ink-3)}
+  .winner-stats b{color:var(--paper);font-weight:500}
+  .poll-card.light .winner-stats b{color:var(--ink)}
+
+  /* Chat bubbles */
+  .bubbles{padding:6px 12px 12px;display:flex;flex-direction:column;gap:2px}
+  .msg{display:flex;gap:6px;align-items:flex-end;max-width:82%}
+  .msg.me{align-self:flex-end;flex-direction:row-reverse}
+  .msg-av{width:22px;height:22px;border-radius:50%;flex:none;margin-bottom:4px}
+  .msg.stack .msg-av{visibility:hidden}
+  .msg-av.c1{background:oklch(0.58 0.14 30)}
+  .msg-av.c2{background:oklch(0.58 0.12 180)}
+  .msg-av.c3{background:oklch(0.58 0.13 280)}
+  .msg-av.c4{background:oklch(0.58 0.14 110)}
+  .bubble{padding:8px 12px;background:var(--paper-2);border-radius:16px;font-size:13.5px;line-height:1.35;color:var(--ink);max-width:100%;word-wrap:break-word}
+  .msg.me .bubble{background:var(--ink);color:var(--paper)}
+  .msg .name{font-size:10.5px;color:var(--ink-3);margin:6px 0 2px 32px;font-weight:500}
+  .msg.stack.first .name{display:block}
+  .sys{align-self:center;font-size:11px;color:var(--ink-3);padding:6px 12px;background:var(--paper-2);border-radius:20px;font-family:'JetBrains Mono',monospace;margin:6px 0}
+  .sys .accent{color:var(--accent);font-weight:600}
+
+  /* Composer */
+  .composer{padding:8px 10px 14px;border-top:1px solid var(--line-2);background:var(--paper);display:flex;align-items:center;gap:8px}
+  .comp-plus{width:34px;height:34px;border-radius:50%;background:var(--paper-2);display:grid;place-items:center;color:var(--ink-2);cursor:pointer;flex:none;font-size:22px;font-weight:300;position:relative}
+  .comp-plus.open{background:var(--ink);color:var(--paper);transform:rotate(45deg)}
+  .comp-input{flex:1;padding:8px 14px;background:var(--paper-2);border-radius:20px;font-size:13px;color:var(--ink-3);border:1px solid transparent}
+  .comp-send{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;cursor:pointer}
+
+  /* Plus menu */
+  .plus-menu{position:absolute;left:10px;bottom:62px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;box-shadow:0 20px 40px -10px rgba(26,23,20,0.25);z-index:50;width:calc(100% - 20px);max-width:360px;transform-origin:bottom left;animation:pop .18s cubic-bezier(.22,.61,.36,1)}
+  @keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  .plus-item{padding:10px 6px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:background .15s}
+  .plus-item:hover{background:var(--paper-2)}
+  .plus-icon{width:44px;height:44px;border-radius:12px;background:var(--paper-2);display:grid;place-items:center;color:var(--ink-2)}
+  .plus-item.feature .plus-icon{background:var(--ink);color:var(--paper);position:relative}
+  .plus-item.feature .plus-icon::after{content:"NEW";position:absolute;top:-5px;right:-6px;background:var(--accent);color:#fff;font-size:8px;font-weight:700;padding:2px 4px;border-radius:4px;letter-spacing:0.04em}
+  .plus-lbl{font-size:10.5px;color:var(--ink-2);text-align:center;line-height:1.1}
+  .plus-item.feature .plus-lbl{color:var(--ink);font-weight:600}
+
+  /* Modal for poll creation */
+  .modal-scrim{position:absolute;inset:0;background:rgba(20,15,10,0.4);backdrop-filter:blur(8px);z-index:80;display:flex;align-items:flex-end;animation:fade .2s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--paper);width:100%;border-radius:28px 28px 0 0;padding:20px 18px 18px;animation:slide .28s cubic-bezier(.22,.61,.36,1);max-height:92%;overflow-y:auto;box-shadow:0 -10px 40px rgba(0,0,0,.15)}
+  @keyframes slide{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-grabber{width:40px;height:4px;background:var(--line);border-radius:2px;margin:0 auto 14px}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .modal-title{font-family:'Instrument Serif',serif;font-size:24px;letter-spacing:-0.01em}
+  .modal-close{font-size:13px;color:var(--accent);font-weight:500;cursor:pointer}
+  .field{margin-bottom:14px}
+  .field-lbl{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink-3);margin-bottom:6px;font-weight:600}
+  .field input,.field textarea{width:100%;padding:12px 14px;background:var(--paper-2);border:1px solid var(--line-2);border-radius:12px;font-family:inherit;font-size:14px;color:var(--ink);outline:none;transition:border-color .15s}
+  .field input:focus,.field textarea:focus{border-color:var(--ink)}
+  .field input::placeholder{color:var(--ink-3)}
+  .choices{display:flex;flex-direction:column;gap:6px}
+  .choice-row{display:flex;align-items:center;gap:8px}
+  .choice-row input{flex:1}
+  .choice-row .del{width:30px;height:30px;border-radius:50%;background:var(--paper-2);display:grid;place-items:center;color:var(--ink-3);cursor:pointer;flex:none}
+  .choice-row .del:hover{background:oklch(0.9 0.08 30);color:oklch(0.5 0.15 30)}
+  .add-choice{padding:10px;border:1px dashed var(--line);border-radius:12px;text-align:center;font-size:13px;color:var(--ink-3);cursor:pointer;margin-top:4px;font-family:'JetBrains Mono',monospace}
+  .add-choice:hover{border-color:var(--ink-3);color:var(--ink-2)}
+  .deadline-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .preset-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .preset{padding:6px 10px;background:var(--paper-2);border-radius:20px;font-size:12px;cursor:pointer;border:1px solid transparent;font-family:'JetBrains Mono',monospace;color:var(--ink-2)}
+  .preset.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--paper-2);border-radius:12px;margin-bottom:8px}
+  .toggle-l .tr-t{font-size:13.5px;font-weight:500}
+  .toggle-l .tr-s{font-size:11.5px;color:var(--ink-3);margin-top:2px}
+  .switch{width:40px;height:24px;background:var(--line);border-radius:14px;position:relative;cursor:pointer;transition:background .2s;flex:none}
+  .switch.on{background:var(--accent)}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on::after{transform:translateX(16px)}
+  .modal-submit{width:100%;padding:14px;background:var(--ink);color:var(--paper);border-radius:14px;border:none;font-size:14.5px;font-weight:600;cursor:pointer;margin-top:6px;font-family:inherit;transition:background .15s}
+  .modal-submit:hover{background:#000}
+  .modal-submit:disabled{background:var(--line);color:var(--ink-3);cursor:not-allowed}
+
+  /* Tweaks panel */
+  .tweaks{position:fixed;bottom:20px;right:20px;width:280px;background:#1a1714;color:var(--paper);border-radius:16px;padding:14px;font-family:'Inter Tight',sans-serif;font-size:12.5px;z-index:1000;box-shadow:0 20px 50px -10px rgba(0,0,0,0.4);display:none}
+  .tweaks.show{display:block}
+  .tw-title{font-family:'Instrument Serif',serif;font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+  .tw-title .tw-x{font-size:13px;opacity:0.5;cursor:pointer;font-family:inherit}
+  .tw-grp{margin-bottom:14px}
+  .tw-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:rgba(250,247,242,0.5);margin-bottom:6px;font-weight:600}
+  .tw-opts{display:flex;gap:4px;flex-wrap:wrap}
+  .tw-opt{padding:6px 10px;background:rgba(250,247,242,0.08);border-radius:8px;font-size:11.5px;cursor:pointer;border:1px solid transparent}
+  .tw-opt.on{background:var(--accent);border-color:var(--accent)}
+  .tw-sw-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+  .tw-sw-row .s{font-size:12.5px}
+
+  .ghost{opacity:0.4}
+
+  /* Figma export mode: explicit, editable state frames */
+  body.figma-mode{display:block;min-height:auto;padding:20px}
+  body.figma-mode .figma-gallery{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  body.figma-mode .figma-screen{display:flex;flex-direction:column;gap:8px}
+  body.figma-mode .figma-label{font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-left:6px}
+  body.figma-mode .stage{max-width:none;display:block}
+  body.figma-mode .side, body.figma-mode .tweaks{display:none !important}
+  body.figma-mode .phone-wrap{justify-content:flex-start}
+
+  /* Fallbacks for parsers that miss OKLCH */
+  .av.c1,.msg-av.c1{background:#b86d5f}
+  .av.c2,.msg-av.c2{background:#4f9fb1}
+  .av.c3,.msg-av.c3{background:#7f70bb}
+  .av.c4,.msg-av.c4{background:#7ea35d}
+  .opt.leading .opt-fill{background:rgba(214,173,114,.28)}
+  .poll-card.light .opt.leading .opt-fill{background:#ead9bf}
+  .choice-row .del:hover{background:#f2d5c6;color:#b44a3a}
+
+  /* Cross prototype navigation */
+  .cross-nav{
+    position:fixed;
+    left:16px;
+    bottom:16px;
+    z-index:2000;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:rgba(10,15,28,.92);
+    border:1px solid #22304d;
+    border-radius:999px;
+    padding:8px 10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .cross-nav a{
+    color:#cdd9f2;
+    text-decoration:none;
+    font-size:11px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid transparent;
+    background:transparent;
+  }
+  .cross-nav a:hover{background:#1a2544;color:#fff}
+  .cross-nav a.active{
+    background:#3a8bff;
+    color:#fff;
+    border-color:#3a8bff;
+  }
+  @media (max-width:720px){
+    .cross-nav{
+      left:10px;
+      right:10px;
+      bottom:10px;
+      overflow:auto;
+      white-space:nowrap;
+    }
+  }
+</style>
+</head>
+<body>
+<nav class="cross-nav" aria-label="Prototype navigation">
+  <a href="./index.html">Index</a>
+  <a href="./prototype_1.html">Prototype 1</a>
+  <a href="./prototype_2.html" class="active">Prototype 2</a>
+  <a href="./prototype_3.html">Prototype 3</a>
+</nav>
+<div id="root"></div>
+
+<script>
+  const FIGMA_MODE = new URLSearchParams(window.location.search).has('figma');
+  const TWEAKS = /*EDITMODE-BEGIN*/{
+    "theme": "dark",
+    "accentHue": 45,
+    "leadingHighlight": true,
+    "showAvatars": true,
+    "pollStep": "closed"
+  }/*EDITMODE-END*/;
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// Icons
+const Ic = {
+  Pin: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2v6l3 3v4H9v-4l3-3V2"/><line x1="12" y1="15" x2="12" y2="22"/></svg>,
+  Chev: ({d='down'}) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{transform:d==='up'?'rotate(180deg)':'none'}}><polyline points="6 9 12 15 18 9"/></svg>,
+  Check: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg>,
+  Back: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"><polyline points="15 18 9 12 15 6"/></svg>,
+  Info: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="8"/></svg>,
+  Send: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" width="16" height="16"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>,
+  Lock: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="10" height="10"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>,
+  X: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+  Plus: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+  Camera: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
+  Photo: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>,
+  Mic: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>,
+  Poll: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="22" height="22"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+  Cal: () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+};
+
+// Data
+// Initial state: 3 of 4 group members have already voted anonymously.
+// One vote per person -> total votes across options equals unique voter count.
+const INITIAL_OPTIONS = [
+  { id: 'a', title: 'Past Lives', sub: '2023 | Drama | 1h 45m', votes: 2 },
+  { id: 'b', title: 'Poor Things', sub: '2023 | Comedy | 2h 21m', votes: 1 },
+  { id: 'c', title: 'Dune: Part Two', sub: '2024 | Sci-Fi | 2h 46m', votes: 0 },
+  { id: 'd', title: 'Everything Everywhere', sub: '2022 | Action | 2h 19m', votes: 0 },
+];
+const GROUP_SIZE = 4;
+const INITIAL_VOTERS = 3; // others who already voted before "you"
+
+const MESSAGES = [
+  { id: 1, who: 'riley', name: 'Riley', color: 'c2', text: 'movie night fri?? what are we thinking?' },
+  { id: 2, who: 'jordan', name: 'Jordan', color: 'c3', text: 'idk surprise me lol' },
+  { id: 3, who: 'sam', name: 'Sam', color: 'c4', text: "Dune 2? or Poor Things" },
+  { id: 4, who: 'sam', name: 'Sam', color: 'c4', text: "Past Lives is on mubi rn too" },
+  { id: 5, who: 'me', name: 'You', color: 'c1', text: "ok there's like 4 suggestions already, let me just pin a poll", mine: true },
+];
+
+// App
+function App({initialStep, figmaStatic=false, figmaLabel=''}) {
+  const [step, setStep] = useState(initialStep || TWEAKS.pollStep || 'active');
+  const [plusOpen, setPlusOpen] = useState((initialStep || TWEAKS.pollStep) === 'plus');
+  const [modal, setModal] = useState((initialStep || TWEAKS.pollStep) === 'create');
+  const [showTweaks, setShowTweaks] = useState(false);
+  const [tw, setTw] = useState(TWEAKS);
+
+  // Poll creation state
+  const [topic, setTopic] = useState('Friday movie night');
+  const [choices, setChoices] = useState([
+    { id: 1, text: 'Past Lives' },
+    { id: 2, text: 'Poor Things' },
+    { id: 3, text: 'Dune: Part Two' },
+    { id: 4, text: '' },
+  ]);
+  const [preset, setPreset] = useState('1h');
+  const [anon, setAnon] = useState(true);
+  const [multiAdd, setMultiAdd] = useState(true);
+
+  // Active poll state
+  const [options, setOptions] = useState(INITIAL_OPTIONS);
+  const [myVote, setMyVote] = useState(null);
+  const [timeLeft, setTimeLeft] = useState(38 * 60); // seconds
+  const [collapsed, setCollapsed] = useState(false);
+
+  // Countdown
+  useEffect(() => {
+    if (step !== 'active') return;
+    const t = setInterval(() => setTimeLeft(s => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [step]);
+
+  // Tweaks listener
+  useEffect(() => {
+    if (figmaStatic) return;
+    const handler = (e) => {
+      if (e.data?.type === '__activate_edit_mode') setShowTweaks(true);
+      if (e.data?.type === '__deactivate_edit_mode') setShowTweaks(false);
+    };
+    window.addEventListener('message', handler);
+    window.parent.postMessage({type:'__edit_mode_available'}, '*');
+    return () => window.removeEventListener('message', handler);
+  }, []);
+
+  const setTweak = (k, v) => {
+    if (figmaStatic) return;
+    const next = {...tw, [k]: v};
+    setTw(next);
+    if (k === 'pollStep') setStep(v);
+    window.parent.postMessage({type:'__edit_mode_set_keys', edits:{[k]:v}}, '*');
+  };
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--accent', `oklch(0.62 0.14 ${tw.accentHue})`);
+  }, [tw.accentHue]);
+
+  const totalVotes = options.reduce((s,o) => s + o.votes, 0);
+  const maxVotes = Math.max(...options.map(o => o.votes));
+  const ranked = [...options].sort((a,b) => b.votes - a.votes);
+  // Distinct voters = others who voted + you (if you have). Capped at group size.
+  const voterCount = Math.min(GROUP_SIZE, INITIAL_VOTERS + (myVote ? 1 : 0));
+
+  const vote = (id) => {
+    setOptions(opts => opts.map(o => {
+      if (o.id === id && myVote !== id) return {...o, votes: o.votes + 1};
+      if (o.id === myVote && myVote !== id) return {...o, votes: Math.max(0, o.votes - 1)};
+      return o;
+    }));
+    setMyVote(id);
+  };
+
+  const addChoice = () => setChoices([...choices, { id: Date.now(), text: '' }]);
+  const updChoice = (id, text) => setChoices(choices.map(c => c.id === id ? {...c, text} : c));
+  const delChoice = (id) => setChoices(choices.filter(c => c.id !== id));
+  const validChoices = choices.filter(c => c.text.trim());
+  const canSubmit = topic.trim() && validChoices.length >= 2;
+
+  const submitPoll = () => {
+    const newOpts = validChoices.map((c, i) => ({
+      id: 'n' + i, title: c.text, sub: 'Added just now', votes: 0
+    }));
+    setOptions(newOpts);
+    setMyVote(null);
+    setTimeLeft(presetSecs(preset));
+    setModal(false);
+    setPlusOpen(false);
+    setStep('active');
+    setTweak('pollStep', 'active');
+  };
+
+  const fmtTime = (s) => {
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m`;
+    return `${m}:${String(sec).padStart(2,'0')}`;
+  };
+
+  const light = tw.theme === 'light';
+
+  // Sidebar steps
+  const steps = [
+    { k:'chat', t:'Open group chat', s:'Scattered suggestions build up' },
+    { k:'plus', t:'Tap +  menu', s:'Consensus lives with attachments' },
+    { k:'create', t:'Create pinned poll', s:'Topic, choices, deadline' },
+    { k:'active', t:'Active pinned poll', s:'Anonymous votes, live totals' },
+    { k:'closed', t:'Decision finalized', s:'Ranked results, winner stays pinned' },
+  ];
+
+  // Render phone content by step
+  const renderPhone = () => (
+    <div className="screen">
+      <div className="notch" />
+
+      {/* Header */}
+      <div className="chat-header">
+        <div className="chat-back"><Ic.Back /></div>
+        <div className="chat-avatars">
+          <div className="av c1">Y</div>
+          <div className="av c2">R</div>
+          <div className="av c3">J</div>
+          <div className="av c4">S</div>
+        </div>
+        <div className="chat-title">
+          <div className="t1">Movie Night Crew</div>
+          <div className="t2">You, Riley, Jordan, Sam</div>
+        </div>
+        <div className="chat-action"><Ic.Info /></div>
+      </div>
+
+      <div className="chat-body">
+        <div className="day-stamp">TUE | 7:43 PM</div>
+
+        {/* Step: chat - just messages */}
+        {step === 'chat' && (
+          <div className="bubbles">
+            {MESSAGES.map((m, i) => {
+              const prev = MESSAGES[i-1];
+              const stack = prev && prev.who === m.who;
+              return (
+                <React.Fragment key={m.id}>
+                  {!stack && !m.mine && <div className="name">{m.name}</div>}
+                  <div className={'msg ' + (m.mine?'me ':'') + (stack?'stack ':'')}>
+                    {!m.mine && <div className={'msg-av ' + m.color} />}
+                    <div className="bubble">{m.text}</div>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Step: plus - chat + plus menu (handled in composer) */}
+        {step === 'plus' && (
+          <div className="bubbles">
+            {MESSAGES.map((m, i) => {
+              const prev = MESSAGES[i-1];
+              const stack = prev && prev.who === m.who;
+              return (
+                <React.Fragment key={m.id}>
+                  {!stack && !m.mine && <div className="name">{m.name}</div>}
+                  <div className={'msg ' + (m.mine?'me ':'') + (stack?'stack ':'')}>
+                    {!m.mine && <div className={'msg-av ' + m.color} />}
+                    <div className="bubble">{m.text}</div>
+                  </div>
+                </React.Fragment>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Step: create - modal over dimmed chat */}
+        {step === 'create' && (
+          <div className="bubbles">
+            {MESSAGES.slice(0,4).map((m, i) => (
+              <React.Fragment key={m.id}>
+                <div className="name">{m.name}</div>
+                <div className={'msg'}>
+                  <div className={'msg-av ' + m.color} />
+                  <div className="bubble">{m.text}</div>
+                </div>
+              </React.Fragment>
+            ))}
+          </div>
+        )}
+
+        {/* Step: active - pinned poll + chat underneath */}
+        {(step === 'active' || step === 'closed') && (
+          <>
+            <div className="pin-wrap">
+              <div className="pin-badge">
+                <Ic.Pin /> Pinned by You | {step === 'closed' ? 'Decision finalized' : 'Live poll'}
+              </div>
+              <div className={'poll-card ' + (light ? 'light' : '')}>
+                {!collapsed && step === 'active' && (
+                  <>
+                    <div className="poll-head">
+                      <div className="poll-head-l">
+                        <div className="poll-q">Friday movie night</div>
+                        <div className="poll-meta">
+                          <span>{voterCount} of {GROUP_SIZE} voted</span>
+                          <span className="dot" />
+                          <span>anonymous</span>
+                        </div>
+                      </div>
+                      <div className="poll-collapse" onClick={() => setCollapsed(true)}>
+                        <Ic.Chev d="up" />
+                      </div>
+                    </div>
+                    <div className="countdown">
+                      <span className="cd-val">{fmtTime(timeLeft)}</span>
+                      <span className="cd-lbl">until close | 9:00 pm</span>
+                    </div>
+                    <div className="cd-bar">
+                      <div className="cd-bar-fill" style={{width: Math.min(100, (timeLeft / (38*60)) * 100) + '%'}} />
+                    </div>
+                    <div className="opt-list">
+                      {options.map((o, i) => {
+                        const pct = totalVotes ? (o.votes / Math.max(1,maxVotes)) * 100 : 0;
+                        const leading = tw.leadingHighlight && o.votes === maxVotes && maxVotes > 0;
+                        return (
+                          <div key={o.id}
+                            className={'opt ' + (myVote === o.id ? 'voted ' : '') + (leading ? 'leading' : '')}
+                            onClick={() => vote(o.id)}>
+                            <div className="opt-fill" style={{width: pct + '%'}} />
+                            <div className="opt-row">
+                              <div className="opt-check"><Ic.Check /></div>
+                              <div style={{flex:1}}>
+                                <div className="opt-title">{o.title}</div>
+                                <div className="opt-sub">{o.sub}</div>
+                              </div>
+                              <div className="opt-count">{o.votes}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                      <div className="opt-add">+ add option</div>
+                    </div>
+                    <div className="poll-foot">
+                      <div className="voters">
+                        <div className="voter-dots">
+                          {Array.from({length: GROUP_SIZE}).map((_, i) => (
+                            <div key={i} className={'vd ' + (i < voterCount ? 'filled' : '')} />
+                          ))}
+                        </div>
+                        <span>{voterCount}/{GROUP_SIZE} in</span>
+                      </div>
+                      <div className="anon-lock"><Ic.Lock /> ANON</div>
+                    </div>
+                  </>
+                )}
+                {collapsed && step === 'active' && (
+                  <div className="poll-head" onClick={() => setCollapsed(false)} style={{cursor:'pointer'}}>
+                    <div className="poll-head-l">
+                      <div style={{fontSize:13,fontWeight:600,marginBottom:2}}>Friday movie night</div>
+                      <div className="poll-meta">
+                        <span>Leading: {ranked[0].title}</span>
+                        <span className="dot" />
+                        <span>{fmtTime(timeLeft)} left</span>
+                      </div>
+                    </div>
+                    <div className="poll-collapse"><Ic.Chev d="down" /></div>
+                  </div>
+                )}
+
+                {/* Closed / decision finalized */}
+                {step === 'closed' && (
+                  <>
+                    <div className="winner-crown">
+                      <div>
+                        <div className="winner-lbl">Group pick</div>
+                        <div className="winner-title">{ranked[0].title}</div>
+                      </div>
+                    </div>
+                    <div className="winner-stats">
+                      <span><b>{ranked[0].votes}</b>/{GROUP_SIZE} votes</span>
+                      <span><b>8</b>m early</span>
+                      <span><b>clear majority</b></span>
+                    </div>
+                    <div className="opt-list" style={{paddingTop:0}}>
+                      {ranked.map((o, i) => {
+                        const pct = totalVotes ? (o.votes / Math.max(1,maxVotes)) * 100 : 0;
+                        return (
+                          <div key={o.id} className={'opt ' + (i === 0 ? 'leading' : '')}>
+                            <div className="opt-fill" style={{width: pct + '%'}} />
+                            <div className="opt-row">
+                              <div className="opt-rank">{String(i+1).padStart(2,'0')}</div>
+                              <div style={{flex:1}}>
+                                <div className="opt-title">{o.title}</div>
+                                <div className="opt-sub">{o.sub}</div>
+                              </div>
+                              <div className="opt-count">{o.votes}</div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="poll-foot">
+                      <div className="voters">
+                        <span>Closed | Tue 8:52 PM</span>
+                      </div>
+                      <div className="anon-lock"><Ic.Lock /> ANON</div>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Chat continuing under pinned poll */}
+            <div className="bubbles" style={{marginTop:8}}>
+              {step === 'active' && (
+                <>
+                  <div className="sys">
+                    <span className="accent">You</span> pinned a poll | Closes at 9:00 PM
+                  </div>
+                  <div className="name">Riley</div>
+                  <div className="msg">
+                    <div className="msg-av c2" />
+                    <div className="bubble">oh thank god. voted.</div>
+                  </div>
+                  <div className="name">Jordan</div>
+                  <div className="msg">
+                    <div className="msg-av c3" />
+                    <div className="bubble">voted. not saying who.</div>
+                  </div>
+                  <div className="name">Sam</div>
+                  <div className="msg">
+                    <div className="msg-av c4" />
+                    <div className="bubble">can we add Everything Everywhere too</div>
+                  </div>
+                </>
+              )}
+              {step === 'closed' && (
+                <>
+                  <div className="sys">
+                    Poll closed | <span className="accent">{ranked[0].title}</span> wins {ranked[0].votes}-{ranked[1]?.votes ?? 0}
+                  </div>
+                  <div className="name">Riley</div>
+                  <div className="msg">
+                    <div className="msg-av c2" />
+                    <div className="bubble">perfect. 8pm my place?</div>
+                  </div>
+                  <div className="msg me">
+                    <div className="bubble">I will bring snacks.</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Composer */}
+      <div className="composer">
+        <div className={'comp-plus ' + (plusOpen ? 'open' : '')}
+          onClick={() => { setPlusOpen(!plusOpen); if(step==='chat') { setStep('plus'); setTweak('pollStep','plus'); } }}>+</div>
+        <div className="comp-input">iMessage</div>
+        <div className="comp-send"><Ic.Send /></div>
+      </div>
+
+      {/* Plus menu */}
+      {plusOpen && (
+        <div className="plus-menu">
+          <div className="plus-item"><div className="plus-icon"><Ic.Camera /></div><div className="plus-lbl">Camera</div></div>
+          <div className="plus-item"><div className="plus-icon"><Ic.Photo /></div><div className="plus-lbl">Photos</div></div>
+          <div className="plus-item"><div className="plus-icon"><Ic.Mic /></div><div className="plus-lbl">Audio</div></div>
+          <div className="plus-item feature" onClick={() => { setModal(true); setStep('create'); setTweak('pollStep','create'); }}>
+            <div className="plus-icon"><Ic.Poll /></div>
+            <div className="plus-lbl">Consensus</div>
+          </div>
+        </div>
+      )}
+
+      {/* Create modal */}
+      {modal && (
+        <div className="modal-scrim" onClick={(e) => { if(e.target.classList.contains('modal-scrim')) setModal(false); }}>
+          <div className="modal">
+            <div className="modal-grabber" />
+            <div className="modal-head">
+              <div>
+                <div style={{fontSize:10,textTransform:'uppercase',letterSpacing:'0.14em',color:'var(--ink-3)',fontWeight:600,marginBottom:3}}>New consensus poll</div>
+                <div className="modal-title">Pin a decision</div>
+              </div>
+              <div className="modal-close" onClick={() => setModal(false)}>Cancel</div>
+            </div>
+
+            <div className="field">
+              <div className="field-lbl">Topic</div>
+              <input value={topic} onChange={e => setTopic(e.target.value)} placeholder="What are we deciding?" />
+            </div>
+
+            <div className="field">
+              <div className="field-lbl">Choices <span style={{textTransform:'none',letterSpacing:0,color:'var(--ink-3)',fontWeight:400,marginLeft:4}}>| group can add more anonymously</span></div>
+              <div className="choices">
+                {choices.map((c, i) => (
+                  <div className="choice-row" key={c.id}>
+                    <input value={c.text} onChange={e => updChoice(c.id, e.target.value)} placeholder={`Option ${i+1}`} />
+                    {choices.length > 2 && <div className="del" onClick={() => delChoice(c.id)}><Ic.X /></div>}
+                  </div>
+                ))}
+                <div className="add-choice" onClick={addChoice}>+ add another</div>
+              </div>
+            </div>
+
+            <div className="field">
+              <div className="field-lbl">Closes in</div>
+              <div className="preset-row">
+                {['15m','1h','4h','Tonight','Tomorrow 6pm'].map(p => (
+                  <div key={p} className={'preset ' + (preset===p?'active':'')} onClick={() => setPreset(p)}>{p}</div>
+                ))}
+              </div>
+            </div>
+
+            <div className="field">
+              <div className="toggle-row">
+                <div className="toggle-l">
+                  <div className="tr-t">Anonymous voting</div>
+                  <div className="tr-s">Hide who voted for what</div>
+                </div>
+                <div className={'switch ' + (anon?'on':'')} onClick={() => setAnon(!anon)} />
+              </div>
+              <div className="toggle-row">
+                <div className="toggle-l">
+                  <div className="tr-t">Let others add options</div>
+                  <div className="tr-s">Anyone in the chat can extend the list</div>
+                </div>
+                <div className={'switch ' + (multiAdd?'on':'')} onClick={() => setMultiAdd(!multiAdd)} />
+              </div>
+            </div>
+
+            <button className="modal-submit" disabled={!canSubmit} onClick={submitPoll}>
+              Pin to chat | {validChoices.length} choices
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const presetSecs = (p) => ({'15m':900,'1h':3600,'4h':14400,'Tonight':7200,'Tomorrow 6pm':86400}[p] || 3600);
+
+  return (
+    <div className={figmaStatic ? 'figma-screen' : ''} data-state={step}>
+      {figmaStatic && <div className="figma-label">{figmaLabel || step}</div>}
+      <div className="stage">
+      <div className="side">
+        <div className="brand">
+          <div className="brand-mark">H</div>
+          <div className="brand-name"><em>Group Media Consensus</em> - consensus in chat</div>
+        </div>
+        <div className="side-label">Flow</div>
+        {steps.map((s, i) => {
+          const curIdx = steps.findIndex(x => x.k === step);
+          return (
+            <div key={s.k}
+              className={'step ' + (step===s.k?'active':'') + (i < curIdx ? ' done' : '')}
+              onClick={() => { setStep(s.k); setTweak('pollStep', s.k); setPlusOpen(s.k === 'plus'); setModal(s.k === 'create'); }}>
+              <div className="step-num">{String(i+1).padStart(2,'0')}</div>
+              <div>
+                <div className="step-title">{s.t}</div>
+                <div className="step-sub">{s.s}</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="phone-wrap">
+        <div className="phone">{renderPhone()}</div>
+      </div>
+
+      {/* Tweaks */}
+      <div className={'tweaks ' + (showTweaks ? 'show' : '')}>
+        <div className="tw-title">Tweaks <span className="tw-x" onClick={() => setShowTweaks(false)}>close</span></div>
+        <div className="tw-grp">
+          <div className="tw-lbl">Step</div>
+          <div className="tw-opts">
+            {['chat','plus','create','active','closed'].map(s => (
+              <div key={s} className={'tw-opt ' + (step===s?'on':'')} onClick={() => { setStep(s); setTweak('pollStep', s); setPlusOpen(s==='plus'); setModal(s==='create'); }}>{s}</div>
+            ))}
+          </div>
+        </div>
+        <div className="tw-grp">
+          <div className="tw-lbl">Poll card theme</div>
+          <div className="tw-opts">
+            {['dark','light'].map(t => (
+              <div key={t} className={'tw-opt ' + (tw.theme===t?'on':'')} onClick={() => setTweak('theme', t)}>{t}</div>
+            ))}
+          </div>
+        </div>
+        <div className="tw-grp">
+          <div className="tw-lbl">Accent hue</div>
+          <div className="tw-opts">
+            {[{l:'terracotta',h:45},{l:'forest',h:150},{l:'indigo',h:260},{l:'rose',h:10}].map(a => (
+              <div key={a.h} className={'tw-opt ' + (tw.accentHue===a.h?'on':'')} onClick={() => setTweak('accentHue', a.h)}>{a.l}</div>
+            ))}
+          </div>
+        </div>
+        <div className="tw-grp">
+          <div className="tw-sw-row">
+            <span className="s">Highlight leading option</span>
+            <div className={'switch ' + (tw.leadingHighlight?'on':'')} onClick={() => setTweak('leadingHighlight', !tw.leadingHighlight)} />
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  );
+}
+
+if (FIGMA_MODE) {
+  document.body.classList.add('figma-mode');
+  const states = ['chat','plus','create','active','closed'];
+  const gallery = (
+    <div className="figma-gallery">
+      {states.map((s) => (
+        <App key={s} initialStep={s} figmaStatic={true} figmaLabel={`shared-${s}`} />
+      ))}
+    </div>
+  );
+  ReactDOM.createRoot(document.getElementById('root')).render(gallery);
+} else {
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+}
+</script>
+</body>
+</html>
